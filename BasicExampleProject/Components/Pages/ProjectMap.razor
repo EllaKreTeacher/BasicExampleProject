@@ -1,0 +1,146 @@
+@* ═══ שלב 12 (חלופה) ═══  ProjectMap.razor — דף "מפת הפרויקט" (תוספת לימודית).
+   ⬅️ מי קרא לי: Routes.razor (שלב 9) מצא אותי לפי @page "/map",
+      ו-MainLayout.razor (שלב 10) הציג אותי במקום @Body.
+
+   מה אפשר ללמוד מהדף הזה עצמו?
+   1. רשימת אובייקטים (List<MapStep>) + @foreach ← יוצרים HTML מתוך נתונים.
+   2. @if בתוך @foreach ← מציגים חלק מהכרטיס רק כשיש לו תוכן.
+   3. CSS Isolation ← העיצוב של הדף נמצא ב-ProjectMap.razor.css ולא משפיע על דפים אחרים. *@
+@page "/map"
+
+<PageTitle>מפת הפרויקט</PageTitle>
+
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="12" Name="ProjectMap.razor" Color="blue">
+<div class="map" dir="rtl">
+
+    <h1>🗺️ מפת הפרויקט — מי קורא למי?</h1>
+    <p class="intro">
+        כל מספר כאן מופיע גם כהערה <code>═══ שלב N ═══</code> בתוך הקוד,
+        גם כהדפסה בחלון הקונסול (<code>[Step N]</code>),
+        וגם כתווית על המסגרות הצבעוניות כשמסמנים "🔍 הצג רכיבים".
+    </p>
+
+    @* הלולאה החיצונית עוברת על שלושת החלקים, והפנימית על השלבים של כל חלק *@
+    @foreach (MapPhase phase in phases)
+    {
+        <section class="phase phase-@phase.Color">
+            <h2>@phase.Title</h2>
+            <p class="phase-when">@phase.When</p>
+
+            <div class="steps">
+                @foreach (MapStep step in phase.Steps)
+                {
+                    <div class="step">
+                        <div class="step-number">@step.Number</div>
+                        <div class="step-body">
+                            <div class="step-file" dir="ltr">@step.File</div>
+                            <div class="step-what">@step.What</div>
+
+                            @* מציגים "מי קרא לי" רק אם יש מה להציג *@
+                            @if (step.CalledBy != "")
+                            {
+                                <div class="step-link">⬅️ מי קרא לי: <span dir="ltr">@step.CalledBy</span></div>
+                            }
+                        </div>
+                    </div>
+                    <div class="arrow">⬇</div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="phase phase-gray">
+        <h2>📌 קבצים בלי מספר שלב</h2>
+        <ul>
+            <li><b dir="ltr">_Imports.razor</b> — לא רץ בזמן ריצה. בזמן קומפילציה הוא מוסיף את ה-<code>using</code> שלו לכל קבצי ה-razor.</li>
+            <li><b dir="ltr">NotFound.razor</b> — רק כשהכתובת לא קיימת. נסו: <a href="/abc">/abc</a></li>
+            <li><b dir="ltr">Error.razor</b> — רק כשקורסת חריגה, ורק כשלא בסביבת פיתוח (Development).</li>
+            <li><b dir="ltr">*.razor.css</b> — עיצוב מבודד לכל רכיב (CSS Isolation). ההסבר בראש <span dir="ltr">MainLayout.razor.css</span>.</li>
+        </ul>
+    </section>
+
+    <section class="phase phase-gray">
+        <h2>🧪 נסו בעצמכם</h2>
+        <ol>
+            <li>הריצו (F5) והסתכלו בחלון הקונסול השחור: האם הסדר שם זהה לסדר במפה? (רמז: לא לגמרי — חפשו את שלב 13)</li>
+            <li>עברו בין הדפים בתפריט — אילו שורות מודפסות בקונסול? למה <span dir="ltr">MainLayout</span> לא מודפס שוב?</li>
+            <li>לחצו F5 בדפדפן ושימו לב לתוויות על המסגרות: מה מתחלף אחרי רגע, ולמה?</li>
+            <li>היכנסו ל-<a href="weather">Weather</a> — כמה פעמים רץ <span dir="ltr">OnInitializedAsync</span>?</li>
+            <li>עצרו את השרת כשהדף פתוח — איזה רכיב מופיע פתאום?</li>
+        </ol>
+    </section>
+
+</div>
+</ComponentFrame>
+
+@code {
+    // ── מחלקה שמתארת שלב אחד במפה ──
+    private class MapStep
+    {
+        public string Number { get; set; }
+        public string File { get; set; }
+        public string What { get; set; }
+        public string CalledBy { get; set; }
+
+        public MapStep(string number, string file, string what, string calledBy)
+        {
+            Number = number;
+            File = file;
+            What = what;
+            CalledBy = calledBy;
+        }
+    }
+
+    // ── מחלקה שמתארת חלק (א' / ב' / ג') — ובו רשימת שלבים ──
+    private class MapPhase
+    {
+        public string Title { get; set; }
+        public string When { get; set; }
+        public string Color { get; set; }
+        public List<MapStep> Steps { get; set; }
+
+        public MapPhase(string title, string when, string color)
+        {
+            Title = title;
+            When = when;
+            Color = color;
+            Steps = new List<MapStep>();
+        }
+    }
+
+    private List<MapPhase> phases = new List<MapPhase>();
+
+    // OnInitialized — Blazor קורא לה כשהדף נוצר. כאן ממלאים את הנתונים של המפה.
+    protected override void OnInitialized()
+    {
+        // 🔍 הדפסה לקונסול (ראו LoadTrace.cs)
+        LoadTrace.Component("12", "ProjectMap.razor", "OnInitialized", RendererInfo.IsInteractive);
+
+        MapPhase a = new MapPhase("חלק א' — השרת עולה", "קורה פעם אחת, כשלוחצים F5 ב-Visual Studio", "cyan");
+        a.Steps.Add(new MapStep("0", "Properties/launchSettings.json", "נקבעים הכתובת (localhost) והסביבה (Development)", ""));
+        a.Steps.Add(new MapStep("1", "Program.cs → Main", "נקודת הכניסה של התוכנית", "dotnet / Visual Studio"));
+        a.Steps.Add(new MapStep("2", "Program.cs → CreateBuilder", "נקראים קבצי ההגדרות appsettings.json", "Main"));
+        a.Steps.Add(new MapStep("3", "Program.cs → AddRazorComponents", "רישום שירותים: רכיבי Razor + אינטראקטיביות בשרת", "Main"));
+        a.Steps.Add(new MapStep("4", "Program.cs → Build", "בניית האפליקציה", "Main"));
+        a.Steps.Add(new MapStep("5", "Program.cs → Use...", "בניית צינור הבקשות: שגיאות, 404, https, antiforgery", "Main"));
+        a.Steps.Add(new MapStep("6", "Program.cs → MapStaticAssets", "הגשת קבצים סטטיים מ-wwwroot", "Main"));
+        a.Steps.Add(new MapStep("7", "Program.cs → MapRazorComponents<App>", "App.razor נקבע כרכיב השורש. השרת מחכה לבקשות", "Main"));
+        phases.Add(a);
+
+        MapPhase b = new MapPhase("חלק ב' — הדפדפן מבקש דף", "קורה בכל כניסה לאתר (או F5 בדפדפן)", "green");
+        b.Steps.Add(new MapStep("8", "Components/App.razor", "שלד ה-HTML: head, קובצי CSS, Routes, הסקריפט", "Program.cs — שלב 7"));
+        b.Steps.Add(new MapStep("9", "Components/Routes.razor", "ה-Router מחפש קובץ שה-@page שלו מתאים לכתובת", "App.razor — <Routes />"));
+        b.Steps.Add(new MapStep("10", "Components/Layout/MainLayout.razor", "המסגרת הקבועה: תפריט בצד + @Body באמצע", "Routes.razor — DefaultLayout"));
+        b.Steps.Add(new MapStep("11", "Components/Layout/NavMenu.razor", "תפריט הניווט", "MainLayout.razor — <NavMenu />"));
+        b.Steps.Add(new MapStep("12", "Components/Pages/Home.razor (או Counter / Weather / ProjectMap)", "הדף עצמו — נשתל במקום @Body", "MainLayout.razor — @Body"));
+        b.Steps.Add(new MapStep("13", "Components/Layout/ReconnectModal.razor", "חלון \"מתחבר מחדש\" (מוסתר)", "App.razor — <ReconnectModal />"));
+        phases.Add(b);
+
+        MapPhase c = new MapPhase("חלק ג' — הדף מתעורר לחיים", "אחרי שהדפדפן הוריד את blazor.web.js", "purple");
+        c.Steps.Add(new MapStep("14", "_framework/blazor.web.js", "נפתח חיבור קבוע (SignalR) לשרת — הרכיבים נהיים אינטראקטיביים", "App.razor — <script>"));
+        c.Steps.Add(new MapStep("15", "Components/Layout/NavMenu.razor → NavLink", "לחיצה בתפריט: מתחלף רק @Body, בלי טעינת דף מחדש", "המשתמש"));
+        c.Steps.Add(new MapStep("16", "Components/Pages/Counter.razor → IncrementCount", "לחיצה על כפתור: הקוד רץ בשרת, רק השינוי נשלח לדפדפן", "המשתמש"));
+        phases.Add(c);
+    }
+}

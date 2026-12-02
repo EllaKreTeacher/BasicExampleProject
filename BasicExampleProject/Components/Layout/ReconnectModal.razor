@@ -1,0 +1,47 @@
+﻿@* ═══ שלב 13 ═══  ReconnectModal.razor — חלון "מתחבר מחדש לשרת...".
+   ⬅️ מי קרא לי: App.razor, שלב 8ד — <ReconnectModal />
+   🔍 בקונסול תראו אותי *לפני* Routes (שלב 9) — ההסבר ב-App.razor, שלב 8ד.
+   החלון מוסתר רוב הזמן. הוא קופץ רק אם החיבור הקבוע לשרת (שלב 14) נופל —
+   למשל כשעוצרים את השרת ב-Visual Studio בזמן שהדף פתוח. נסו!
+   את ההצגה/הסתרה מנהל הקובץ ReconnectModal.razor.js שנטען בשורה הבאה. *@
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="components-reconnect-container">
+        <div class="components-rejoining-animation" aria-hidden="true">
+            <div></div>
+            <div></div>
+        </div>
+        <p class="components-reconnect-first-attempt-visible">
+            Rejoining the server...
+        </p>
+        <p class="components-reconnect-repeated-attempt-visible">
+            Rejoin failed... trying again in <span id="components-seconds-to-next-attempt"></span> seconds.
+        </p>
+        <p class="components-reconnect-failed-visible">
+            Failed to rejoin.<br />Please retry or reload the page.
+        </p>
+        <button id="components-reconnect-button" class="components-reconnect-failed-visible">
+            Retry
+        </button>
+        <p class="components-pause-visible">
+            The session has been paused by the server.
+        </p>
+        <p class="components-resume-failed-visible">
+            Failed to resume the session.<br />Please retry or reload the page.
+        </p>
+        <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible">
+            Resume
+        </button>
+    </div>
+</dialog>
+
+@code {
+    // 🔍 הדפסה לקונסול: "ReconnectModal.razor נוצר" (ראו LoadTrace.cs)
+    // OnInitialized — Blazor קורא לפונקציה הזו אוטומטית כשהרכיב נוצר.
+    // רכיב סטטי (בלי @rendermode) — לכן תמיד צהוב.
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("13", "ReconnectModal.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+}

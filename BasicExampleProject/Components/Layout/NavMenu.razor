@@ -1,0 +1,57 @@
+﻿@* ═══ שלב 11 ═══  NavMenu.razor — תפריט הניווט בצד.
+   ⬅️ מי קרא לי: MainLayout.razor, שלב 10 — <NavMenu />
+   ➡️ אחריי: MainLayout ממשיך ומציג את הדף עצמו ב-@Body (שלב 12).
+   לחיצה על קישור כאן = שלב 15 (מעבר דף בלי לטעון את כל האתר מחדש). *@
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="11" Name="NavMenu.razor" Color="orange">
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Basic Example Project</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        @* ═══ שלב 15 ═══  NavLink = קישור חכם.
+           1. כשהכתובת שלו היא הכתובת הנוכחית — הוא מקבל צבע של "פעיל".
+           2. לחיצה עליו לא טוענת את האתר מחדש! blazor.web.js תופס את הלחיצה,
+              Routes.razor (שלב 9) מוצא את הדף החדש, ורק @Body ב-MainLayout מתחלף.
+           href="" → הדף "/" (Home.razor).  href="counter" → הדף "/counter" (Counter.razor) *@
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+
+        @* 🗺️ תוספת לימודית: דף "מפת הפרויקט" — Components/Pages/ProjectMap.razor *@
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="map">
+                <span class="bi bi-map-nav-menu" aria-hidden="true"></span> מפת הפרויקט
+            </NavLink>
+        </div>
+    </nav>
+</div>
+</ComponentFrame>
+
+@code {
+    // 🔍 הדפסה לקונסול: "NavMenu.razor נוצר" (ראו LoadTrace.cs)
+    // OnInitialized — Blazor קורא לפונקציה הזו אוטומטית כשהרכיב נוצר.
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("11", "NavMenu.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+}

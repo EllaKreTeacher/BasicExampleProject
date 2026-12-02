@@ -1,0 +1,44 @@
+﻿@* ═══ שלב 9 ═══  Routes.razor — "השוטר בצומת": מחליט איזה דף להציג.
+   ⬅️ מי קרא לי: App.razor, שלב 8ג — <Routes @rendermode="InteractiveServer" />
+
+   איך זה עובד?
+   1. ה-Router סורק את כל הפרויקט (AppAssembly) ומחפש קבצים עם @page בראש הקובץ.
+      למשל: Home.razor → @page "/" ,  Counter.razor → @page "/counter"
+   2. הוא משווה את הכתובת בדפדפן לרשימה הזו.
+   3. נמצאה התאמה (Found)? → מציג את הדף בתוך המסגרת MainLayout.
+      לא נמצאה? → מציג את Pages/NotFound.razor *@
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="9" Name="Routes.razor" Color="purple">
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        @* routeData = "איזה דף נמצא" (למשל Home).
+           ➡️ הבא בתור: MainLayout.razor (שלב 10) — המסגרת שעוטפת את הדף *@
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+
+        @* אחרי כל מעבר דף — הסמן (פוקוס) קופץ לכותרת <h1> של הדף החדש *@
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+</ComponentFrame>
+
+@code {
+    // 🔍 הדפסה לקונסול (ראו LoadTrace.cs)
+    // שימו לב בקונסול: Routes מודפס *פעמיים* —
+    //   פעם בצהוב (Prerender: השרת בונה HTML ראשוני)
+    //   ופעם בירוק (אחרי ש-blazor.web.js התחבר — שלב 14)
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("9", "Routes.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+
+    // ═══ שלב 14 ═══  OnAfterRender רץ רק אחרי שהרכיב צויר *בדפדפן* —
+    // כלומר רק במצב אינטראקטיבי (אף פעם לא ב-Prerender).
+    // firstRender = true בפעם הראשונה ← זה הרגע שהחיבור הקבוע (SignalR) לשרת נפתח.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadTrace.Event("14", "Routes.razor", "SignalR circuit connected - the page is now LIVE");
+        }
+    }
+}

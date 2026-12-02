@@ -1,0 +1,28 @@
+﻿@* ═══ שלב 12 ═══  Home.razor — הדף עצמו (דף הבית).
+   ⬅️ מי קרא לי: MainLayout.razor, שלב 10 — דרך @Body
+      (ה-Router בשלב 9 מצא אותי, כי הכתובת היא "/" ולי יש @page "/")
+   ➡️ אחריי: חוזרים ל-App.razor, שנטען בו ReconnectModal (שלב 13)
+      ואז blazor.web.js (שלב 14). *@
+
+@* @page = "הכתובת שלי". בלי השורה הזו — הקובץ הוא רכיב רגיל ולא דף *@
+@page "/"
+
+@* PageTitle "עולה" עד ל-<HeadOutlet> ב-App.razor (שלב 8ב) והופך לכותרת הלשונית *@
+<PageTitle>Home</PageTitle>
+
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="12" Name="Home.razor" Color="blue">
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+</ComponentFrame>
+
+@code {
+    // 🔍 הדפסה לקונסול: "Home.razor נוצר" (ראו LoadTrace.cs)
+    // OnInitialized — Blazor קורא לפונקציה הזו אוטומטית כשהרכיב נוצר.
+    // לחצו על Home בתפריט — רק השורה הזו תודפס (בירוק), בלי בקשת HTTP חדשה (שלב 15).
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("12", "Home.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+}

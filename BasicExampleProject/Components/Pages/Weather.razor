@@ -1,0 +1,88 @@
+﻿@* ═══ שלב 12 (חלופה) ═══  Weather.razor — דף שמגיעים אליו בכתובת /weather
+   ⬅️ מי קרא לי: Routes.razor (שלב 9) מצא אותי לפי @page "/weather",
+      ו-MainLayout.razor (שלב 10) הציג אותי במקום @Body.
+
+   סדר הטעינה בתוך הדף הזה:
+   12א — ה-HTML מצויר פעם ראשונה כש-forecasts עדיין null ← רואים "Loading..."
+   12ב — OnInitializedAsync רץ ומחכה חצי שנייה (מדמה הורדת נתונים)
+   12ג — כשהנתונים מוכנים, הדף מצויר שוב ← רואים את הטבלה *@
+@page "/weather"
+
+<PageTitle>Weather</PageTitle>
+
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="12" Name="Weather.razor" Color="blue">
+<h1>Weather</h1>
+
+<p>This component demonstrates showing data.</p>
+
+@if (forecasts == null)
+{
+    @* 12א — מוצג עד שהנתונים מגיעים *@
+    <p><em>Loading...</em></p>
+}
+else
+{
+    @* 12ג — מוצג אחרי שהנתונים הגיעו *@
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th aria-label="Temperature in Celsius">Temp. (C)</th>
+                <th aria-label="Temperature in Fahrenheit">Temp. (F)</th>
+                <th>Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var forecast in forecasts)
+            {
+                <tr>
+                    <td>@forecast.Date.ToShortDateString()</td>
+                    <td>@forecast.TemperatureC</td>
+                    <td>@forecast.TemperatureF</td>
+                    <td>@forecast.Summary</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+</ComponentFrame>
+
+@code {
+    // null = "עוד אין נתונים"
+    private WeatherForecast[]? forecasts;
+
+    // 12ב — פונקציה של "מחזור החיים" של הרכיב: Blazor קורא לה אוטומטית
+    //        כשהרכיב נוצר. אף אחד בקוד שלנו לא קורא לה!
+    // שימו לב: כי יש Prerendering (שלב 8) היא רצה *פעמיים* —
+    //   פעם אחת כשהשרת בונה את ה-HTML הראשוני,
+    //   ופעם שנייה כשהדף נהיה אינטראקטיבי (שלב 14). לכן המספרים "קופצים".
+    protected override async Task OnInitializedAsync()
+    {
+        // 🔍 הדפסה לקונסול — צפו בקונסול: הזוג 12א/12ג מופיע פעמיים (צהוב ואז ירוק)
+        LoadTrace.Component("12", "Weather.razor", "OnInitializedAsync", RendererInfo.IsInteractive);
+        LoadTrace.Event("12a", "Weather.razor", "forecasts = null -> showing Loading...");
+
+        // Simulate asynchronous loading to demonstrate a loading indicator
+        await Task.Delay(500);
+
+        var startDate = DateOnly.FromDateTime(DateTime.Now);
+        var summaries = new[] { "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching" };
+        forecasts = Enumerable.Range(1, 5).Select(index => new WeatherForecast
+        {
+            Date = startDate.AddDays(index),
+            TemperatureC = Random.Shared.Next(-20, 55),
+            Summary = summaries[Random.Shared.Next(summaries.Length)]
+        }).ToArray();
+        LoadTrace.Event("12c", "Weather.razor", "data ready (" + forecasts.Length + " rows) -> drawing the table");
+        // כאן הפונקציה מסתיימת ← Blazor מצייר את הדף מחדש (12ג)
+    }
+
+    private class WeatherForecast
+    {
+        public DateOnly Date { get; set; }
+        public int TemperatureC { get; set; }
+        public string? Summary { get; set; }
+        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    }
+}

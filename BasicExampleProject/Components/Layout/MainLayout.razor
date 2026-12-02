@@ -1,0 +1,51 @@
+﻿@* ═══ שלב 10 ═══  MainLayout.razor — המסגרת הקבועה של כל הדפים.
+   ⬅️ מי קרא לי: Routes.razor, שלב 9 — DefaultLayout="typeof(Layout.MainLayout)"
+   כל דף באתר "נכנס" לתוך המסגרת הזו: התפריט בצד נשאר, רק האמצע מתחלף.
+   העיצוב של הקובץ הזה נמצא ב-MainLayout.razor.css (משפיע רק על הקובץ הזה!) *@
+
+@* LayoutComponentBase — מה שהופך את הרכיב הזה ל-Layout, ונותן לו את @Body *@
+@inherits LayoutComponentBase
+
+@* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+<ComponentFrame Step="10" Name="MainLayout.razor" Color="green">
+<div class="page">
+    <div class="sidebar">
+        @* ➡️ קודם נטען התפריט: NavMenu.razor (שלב 11) *@
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            @* 🔍 תוספת לימודית: תיבת סימון שמדליקה/מכבה את מסגרות הרכיבים.
+                  אין כאן קוד C# בכלל — רק CSS (ראו "מסגרות לימוד" ב-wwwroot/app.css) *@
+            <label class="show-frames-toggle">
+                <input type="checkbox" id="show-frames" checked /> 🔍 הצג רכיבים
+            </label>
+            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        </div>
+
+        <article class="content px-4">
+            @* ➡️ ואז הדף עצמו (שלב 12): כאן "נשתל" הדף שה-Router מצא —
+                  Home.razor, Counter.razor או Weather.razor *@
+            @Body
+        </article>
+    </main>
+</div>
+</ComponentFrame>
+
+@* פס אדום שמופיע בתחתית המסך רק אם קרתה שגיאה בזמן ריצה *@
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    // 🔍 הדפסה לקונסול: "MainLayout.razor נוצר" (ראו LoadTrace.cs)
+    // OnInitialized — Blazor קורא לפונקציה הזו אוטומטית כשהרכיב נוצר.
+    // נסו: עברו בין דפים בתפריט — MainLayout *לא* מודפס שוב! המסגרת נשארת, רק @Body מתחלף.
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("10", "MainLayout.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+}

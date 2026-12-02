@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+*.zip
+# lesson materials stay local: the teacher practice page has the answers
+_חומרי שיעור/

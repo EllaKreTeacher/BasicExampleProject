@@ -1,0 +1,60 @@
+﻿@* ═══ שלב 8 ═══  App.razor — רכיב השורש: שלד ה-HTML של כל האתר.
+   ⬅️ מי קרא לי: Program.cs, שלב 7 — app.MapRazorComponents<App>()
+   הקובץ הזה נטען בכל בקשה, לא משנה לאיזה דף נכנסו.
+   השרת בונה ממנו HTML מלא ושולח אותו לדפדפן ("Prerendering") —
+   כך המשתמש רואה תוכן מיד, עוד לפני שהדף נהיה אינטראקטיבי. *@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />   @* מבקש מהדפדפן להתחיל להוריד מראש קבצים שיידרשו *@
+
+    @* 8א — קובצי העיצוב. הדפדפן מבקש אותם מהשרת, והשרת מגיש אותם בזכות שלב 6 (MapStaticAssets) *@
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />   @* ספריית Bootstrap *@
+    <link rel="stylesheet" href="@Assets["app.css"]" />                                    @* wwwroot/app.css — עיצוב כללי *@
+    <link rel="stylesheet" href="@Assets["BasicExampleProject.styles.css"]" />                      @* כל קבצי ה-.razor.css מאוחדים לקובץ אחד *@
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    @* 8ב — "שקע" לתוכן של ה-<head>. כשדף כמו Home.razor כותב <PageTitle>,
+           הכותרת "עולה" לכאן ומופיעה בלשונית של הדפדפן (ראו שלב 12) *@
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    @* 🖼️ מסגרת לימוד — ראו Components/ComponentFrame.razor *@
+    <ComponentFrame Step="8" Name="App.razor" Color="gray">
+
+    @* 8ג — ➡️ הבא בתור: Routes.razor (שלב 9) — הוא יחליט איזה דף להציג.
+           @rendermode="InteractiveServer" = כל מה שבתוך Routes יהיה אינטראקטיבי,
+           והקוד שלו ירוץ בשרת (שלב 14) *@
+    <Routes @rendermode="InteractiveServer" />
+
+    @* 8ד — חלון "מתחבר מחדש..." שמופיע אם החיבור לשרת נופל (שלב 13)
+           🔍 הפתעה בקונסול: ReconnectModal נוצר *לפני* Routes, למרות שהוא כתוב אחריו!
+           הסיבה: Routes מסומן כאינטראקטיבי (@rendermode), ו-Blazor מטפל ברכיבים
+           אינטראקטיביים בנפרד — אחרי שסיים את החלקים הסטטיים של הדף.
+           ב-HTML שנשלח לדפדפן הסדר כמובן נשמר. *@
+    <ReconnectModal />
+    </ComponentFrame>
+
+    @* 8ה — הסקריפט שמעיר את הדף לחיים. נטען אחרון, אחרי שכל ה-HTML כבר מוצג.
+           ➡️ ממשיך בשלב 14: פותח חיבור קבוע לשרת *@
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    // 🔍 הדפסה לקונסול: "App.razor נוצר" (ראו LoadTrace.cs)
+    // OnInitialized — Blazor קורא לפונקציה הזו אוטומטית כשהרכיב נוצר.
+    // App.razor אינו אינטראקטיבי (אין לו @rendermode) — לכן הוא יודפס תמיד בצהוב,
+    // ורק פעם אחת לכל טעינה מלאה של הדף (F5 בדפדפן).
+    protected override void OnInitialized()
+    {
+        LoadTrace.Component("8", "App.razor", "OnInitialized", RendererInfo.IsInteractive);
+    }
+}

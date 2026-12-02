@@ -1,0 +1,94 @@
+/* ════════════════════════════════════════════════════════════════════
+   ProjectMap.razor.css — העיצוב של דף "מפת הפרויקט" בלבד.
+   🔒 CSS Isolation: ה-class-ים כאן (.step, .phase...) לא ישפיעו על שום דף אחר,
+   גם אם מישהו ישתמש באותם שמות. ההסבר המלא בראש MainLayout.razor.css.
+   ════════════════════════════════════════════════════════════════════ */
+
+.map {
+    max-width: 900px;
+}
+
+.intro {
+    font-size: 1.05rem;
+    color: #475569;
+}
+
+/* ── חלק (א' / ב' / ג') ── */
+.phase {
+    border-right: 6px solid var(--phase-color);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+}
+
+    .phase h2 {
+        color: var(--phase-color);
+        font-size: 1.4rem;
+        margin-bottom: 0.2rem;
+    }
+
+.phase-when {
+    color: #64748b;
+    font-style: italic;
+}
+
+/* צבע לכל חלק — תואם לצבעים בקונסול (LoadTrace.cs) */
+.phase-cyan   { --phase-color: #0891b2; }
+.phase-green  { --phase-color: #16a34a; }
+.phase-purple { --phase-color: #7c3aed; }
+.phase-gray   { --phase-color: #475569; }
+
+/* ── כרטיס של שלב אחד ── */
+.step {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+}
+
+/* העיגול עם המספר */
+.step-number {
+    flex-shrink: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--phase-color);
+    color: white;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-file {
+    font-family: Consolas, monospace;
+    font-weight: bold;
+    color: #0f172a;
+    text-align: right;
+}
+
+.step-what {
+    color: #334155;
+}
+
+.step-link {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* החץ בין שלב לשלב */
+.arrow {
+    text-align: center;
+    color: var(--phase-color);
+    line-height: 1.4rem;
+}
+
+    /* :last-child — אין צורך בחץ אחרי השלב האחרון בחלק */
+    .arrow:last-child {
+        display: none;
+    }

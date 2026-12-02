@@ -1,0 +1,49 @@
+@* ════════════════════════════════════════════════════════════════════
+   ComponentFrame.razor — רכיב עזר לימודי (לא חלק מהתבנית המקורית של Blazor).
+   הוא מצייר מסגרת צבעונית עם תווית סביב כל רכיב, כדי שנראה *על המסך*
+   איזה רכיב עוטף איזה רכיב: App ⊃ Routes ⊃ MainLayout ⊃ NavMenu + הדף.
+
+   איך משתמשים בו? עוטפים תוכן של רכיב:
+       <ComponentFrame Step="10" Name="MainLayout.razor" Color="green">
+           ...התוכן של הרכיב...
+       </ComponentFrame>
+
+   המסגרות מוצגות רק כשתיבת הסימון "🔍 הצג רכיבים" (למעלה, ב-MainLayout) מסומנת.
+   העיצוב נמצא ב-wwwroot/app.css, בחלק "מסגרות לימוד".
+   ════════════════════════════════════════════════════════════════════ *@
+
+<div class="component-frame frame-@Color">
+    <div class="component-frame-label" dir="rtl">
+        שלב @Step · @Name ·
+        @* התווית מראה גם באיזה מצב הרכיב נמצא כרגע.
+           טענו את הדף ושימו לב: קודם "Prerender", ואחרי רגע זה מתחלף ל"אינטראקטיבי" — זה שלב 14! *@
+        @if (RendererInfo.IsInteractive)
+        {
+            <span>⚡ אינטראקטיבי</span>
+        }
+        else
+        {
+            <span>🖨️ Prerender / סטטי</span>
+        }
+    </div>
+
+    @* כאן מוצג התוכן שעטפנו — בדיוק כמו @Body ב-MainLayout *@
+    @ChildContent
+</div>
+
+@code {
+    // [Parameter] = ערך שמקבלים מבחוץ, כמו פרמטר של פונקציה: <ComponentFrame Step="10" ...>
+    [Parameter]
+    public string Step { get; set; } = "";
+
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    // צבעים אפשריים: gray, purple, green, orange, blue (מוגדרים ב-app.css)
+    [Parameter]
+    public string Color { get; set; } = "blue";
+
+    // ChildContent = "מה שכתוב בין התגית הפותחת לסוגרת". השם הזה שמור ב-Blazor.
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
